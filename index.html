@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1428">
+<title>Pour toi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1428'/%3E%3Cpath d='M32 14c4 8 12 12 12 22a12 12 0 0 1-24 0c0-6 4-9 6-14 2 4 4 5 6 6 0-5-1-9 0-14z' fill='%23f2a54a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  /* ====== Textes à personnaliser : voir plus bas dans le <body> ====== */
+  :root{
+    --nuit:#0b1428; --ciel:#13294a; --braise:#f2a54a; --braise-douce:rgba(242,165,74,.35);
+    --texte:#e9eef7; --texte-doux:rgba(233,238,247,.72);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--nuit);
+    color:var(--texte); font-family:Inter,system-ui,sans-serif; font-weight:300;
+    min-height:100svh; display:flex; justify-content:center; overflow-x:hidden;
+  }
+  .fond,.flou{position:fixed;inset:0;pointer-events:none}
+  .fond{background:url("fond.jpg") center bottom / cover no-repeat}
+  .flou{display:none}
+  /* écrans larges : l'illustration garde son format portrait, entourée d'un fond flouté */
+  @media (min-aspect-ratio:3/4){
+    .fond{background-size:auto 100%}
+    .flou{display:block;inset:-40px;background:url("fond.jpg") center / cover;filter:blur(28px) brightness(.5)}
+  }
+  /* voile pour la lisibilité en haut */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:linear-gradient(to bottom, rgba(6,12,26,.55) 0%, rgba(6,12,26,.15) 45%, rgba(6,12,26,0) 70%);}
+  canvas#etoiles{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+
+  main{position:relative;z-index:1;width:100%;max-width:460px;
+    padding:calc(env(safe-area-inset-top) + 9vh) 28px 40px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px;
+    opacity:0;transform:translateY(10px);animation:apparition 1.6s ease .3s forwards}
+  @keyframes apparition{to{opacity:1;transform:none}}
+
+  .surtitre{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--texte-doux)}
+  h1{font-family:"Cormorant Garamond",serif;font-weight:400;font-size:clamp(2.6rem,11vw,3.6rem);line-height:1.02;
+    text-shadow:0 2px 24px rgba(0,0,0,.45)}
+  h1 em{font-style:italic;color:var(--braise)}
+  .message{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.28rem;line-height:1.5;
+    color:var(--texte);max-width:34ch;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+  .signature{font-family:"Cormorant Garamond",serif;font-size:1.15rem;color:var(--braise);margin-top:-8px}
+
+  /* ---- lecteur ---- */
+  .lecteur{margin-top:14px;width:100%;padding:22px 20px 18px;border-radius:22px;
+    background:rgba(9,18,38,.48);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  .titre-morceau{font-size:.8rem;letter-spacing:.08em;color:var(--texte-doux);margin-bottom:16px}
+  .bouton{width:78px;height:78px;border-radius:50%;border:none;cursor:pointer;margin:0 auto 18px;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 45%, #ffc47a, var(--braise) 60%, #c8732a);
+    box-shadow:0 0 0 0 var(--braise-douce),0 0 30px var(--braise-douce);transition:transform .2s}
+  .bouton:active{transform:scale(.94)}
+  .bouton.joue{animation:pouls 2.4s ease-in-out infinite}
+  @keyframes pouls{0%,100%{box-shadow:0 0 0 0 var(--braise-douce),0 0 30px var(--braise-douce)}
+                   50%{box-shadow:0 0 0 14px rgba(242,165,74,0),0 0 46px rgba(242,165,74,.55)}}
+  .bouton svg{width:30px;height:30px;fill:#1b1206}
+  .barre{position:relative;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+  .piste{width:100%;height:4px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+  .progression{height:100%;width:0;background:linear-gradient(90deg,#ffd29a,var(--braise))}
+  .temps{display:flex;justify-content:space-between;font-size:.75rem;color:var(--texte-doux);font-variant-numeric:tabular-nums;margin-top:4px}
+  .telecharger{display:inline-block;margin-top:14px;font-size:.74rem;color:var(--texte-doux);text-decoration:none;
+    border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:1px}
+  .telecharger:hover{color:var(--texte)}
+  .espace{flex:1;min-height:30vh}
+  @media (prefers-reduced-motion:reduce){main{animation:none;opacity:1;transform:none}.bouton.joue{animation:none}}
+</style>
+</head>
+<body>
+<div class="flou" aria-hidden="true"></div>
+<div class="fond" aria-hidden="true"></div>
+<canvas id="etoiles" aria-hidden="true"></canvas>
+
+<main>
+  <!-- ====== TEXTES À PERSONNALISER ====== -->
+  <p class="surtitre">Un morceau, rien que pour toi</p>
+  <h1>Joué <em>pour toi</em></h1>
+  <p class="message">Quelques notes, beaucoup d'essais, et tout mon amour dedans.<br>Mets un casque, ferme les yeux, et laisse-toi porter.</p>
+  <p class="signature">Julien</p>
+  <!-- ==================================== -->
+
+  <section class="lecteur" aria-label="Lecteur audio">
+    <p class="titre-morceau">Outer Wilds · Main Theme — au piano</p>
+    <button class="bouton" id="bouton" aria-label="Lecture">
+      <svg id="icone" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <div class="barre" id="barre" role="slider" aria-label="Position dans le morceau" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <div class="piste"><div class="progression" id="progression"></div></div>
+    </div>
+    <div class="temps"><span id="courant">0:00</span><span id="total">2:58</span></div>
+    <a class="telecharger" href="musique.mp3" download="Outer Wilds - piano.mp3">Garder le morceau sur mon téléphone</a>
+  </section>
+  <div class="espace"></div>
+</main>
+
+<audio id="audio" src="musique.mp3" preload="metadata"></audio>
+
+<script>
+(() => {
+  const audio = document.getElementById('audio'), bouton = document.getElementById('bouton'),
+        icone = document.getElementById('icone'), barre = document.getElementById('barre'),
+        prog = document.getElementById('progression'), courant = document.getElementById('courant'),
+        total = document.getElementById('total');
+  const PLAY = '<path d="M8 5v14l11-7z"/>', PAUSE = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+  const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  bouton.addEventListener('click', () => { audio.paused ? audio.play() : audio.pause(); });
+  audio.addEventListener('play',  () => { icone.innerHTML = PAUSE; bouton.classList.add('joue');    bouton.setAttribute('aria-label','Pause'); });
+  audio.addEventListener('pause', () => { icone.innerHTML = PLAY;  bouton.classList.remove('joue'); bouton.setAttribute('aria-label','Lecture'); });
+  audio.addEventListener('loadedmetadata', () => { total.textContent = fmt(audio.duration); });
+  audio.addEventListener('timeupdate', () => {
+    const p = audio.duration ? audio.currentTime / audio.duration * 100 : 0;
+    prog.style.width = p + '%'; courant.textContent = fmt(audio.currentTime); barre.setAttribute('aria-valuenow', Math.round(p));
+  });
+  audio.addEventListener('ended', () => { audio.currentTime = 0; });
+
+  const chercher = e => {
+    const r = barre.getBoundingClientRect(), x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    if (audio.duration) audio.currentTime = Math.min(1, Math.max(0, x / r.width)) * audio.duration;
+  };
+  let glisse = false;
+  barre.addEventListener('pointerdown', e => { glisse = true; chercher(e); });
+  window.addEventListener('pointermove', e => { if (glisse) chercher(e); });
+  window.addEventListener('pointerup', () => { glisse = false; });
+  barre.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') audio.currentTime += 5;
+    if (e.key === 'ArrowLeft')  audio.currentTime -= 5;
+  });
+
+  /* étoiles qui scintillent doucement */
+  const c = document.getElementById('etoiles'), ctx = c.getContext('2d');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let etoiles = [], W, H, dpr;
+  const taille = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2); W = c.width = innerWidth * dpr; H = c.height = innerHeight * dpr;
+    etoiles = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.6,
+      r: (Math.random() * 1.1 + 0.4) * dpr, v: Math.random() * 0.002 + 0.0007, p: Math.random() * 6.28 }));
+  };
+  taille(); addEventListener('resize', taille);
+  const dessine = t => {
+    ctx.clearRect(0, 0, W, H);
+    for (const s of etoiles) {
+      const a = 0.25 + 0.75 * Math.pow(Math.sin(t * s.v + s.p) * 0.5 + 0.5, 3);
+      ctx.globalAlpha = a; ctx.fillStyle = '#dfe9ff';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+    requestAnimationFrame(dessine);
+  };
+  requestAnimationFrame(dessine);
+})();
+</script>
+</body>
+</html>
